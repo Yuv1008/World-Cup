@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SimWC — World Cup 2026 Simulator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* ── Background ──────────────────────────────────────────── */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: url('assets/world.jpg') center 30% / cover no-repeat;
+      z-index: 0;
+    }
+    .bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.45) 0%,
+        rgba(0,5,20,0.78) 55%,
+        rgba(0,5,25,0.94) 100%
+      );
+    }
+
+    /* ── Page ────────────────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 24px;
+      gap: 0;
+    }
+
+    /* ── Trophy ─────────────────────────────────────────────── */
+    .trophy {
+      font-size: 70px;
+      line-height: 1;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 28px rgba(255,215,0,0.75));
+      animation: float 3.4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+
+    /* ── Title ───────────────────────────────────────────────── */
+    .title {
+      font-size: clamp(56px, 10vw, 100px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 55%, #FFD700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 4px 20px rgba(255,180,0,0.4));
+    }
+    .subtitle {
+      margin-top: 10px;
+      font-size: clamp(13px, 2vw, 18px);
+      font-weight: 400;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.70);
+    }
+    .hosted {
+      margin-top: 6px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.38);
+    }
+
+    /* ── Divider ─────────────────────────────────────────────── */
+    .divider {
+      width: 72px; height: 3px;
+      background: linear-gradient(90deg, transparent, #FFD700, transparent);
+      margin: 26px auto;
+      border-radius: 2px;
+    }
+
+    /* ── Tagline ─────────────────────────────────────────────── */
+    .tagline {
+      font-size: clamp(13px, 1.7vw, 16px);
+      color: rgba(255,255,255,0.58);
+      max-width: 420px;
+      line-height: 1.65;
+    }
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn-group {
+      display: flex;
+      gap: 14px;
+      margin-top: 38px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      padding: 14px 40px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s, box-shadow 0.18s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover  { transform: translateY(-3px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      color: #080c14;
+      box-shadow: 0 6px 28px rgba(255,180,0,0.55);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 36px rgba(255,180,0,0.75); }
+
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.4);
+    }
+    .btn-outline:hover { border-color: #FFD700; color: #FFD700; }
+
+    /* ── Footer ──────────────────────────────────────────────── */
+    .footer {
+      position: fixed;
+      bottom: 18px; left: 0; right: 0;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255,255,255,0.28);
+      letter-spacing: 0.1em;
+      z-index: 1;
+    }
+
+    /* ── Floating confetti ───────────────────────────────────── */
+    @keyframes rise {
+      0%   { opacity: 0;   transform: translateY(0)     scale(1); }
+      40%  { opacity: 0.8; }
+      100% { opacity: 0;   transform: translateY(-70px) scale(0.4); }
+    }
+    .dot {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: rise linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <main class="page">
+    <div class="trophy">🏆</div>
+    <h1 class="title">SimWC</h1>
+    <p class="subtitle">World Cup 2026 Simulator</p>
+    <p class="hosted">USA · Canada · Mexico</p>
+    <div class="divider"></div>
+    <p class="tagline">
+      48 nations. One dream. Pick your team, survive every group game,
+      and lift the trophy on the grandest stage in football.
+    </p>
+    <div class="btn-group">
+      <a href="game.html" class="btn btn-primary">▶ Play Now</a>
+      <a href="how-to-play.html" class="btn btn-outline">❓ How to Play</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    SimWC &nbsp;·&nbsp; FIFA World Cup 2026 Simulator &nbsp;·&nbsp; 48 Teams &nbsp;·&nbsp; Full Tournament Engine
+  </footer>
+
+  <script>
+    const colors = ['#FFD700','#FFA500','#ffffff','#87CEEB','#FF6347'];
+    for (let i = 0; i < 24; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.style.left   = Math.random() * 100 + 'vw';
+      d.style.bottom = (10 + Math.random() * 30) + 'vh';
+      const sz = (3 + Math.random() * 7) + 'px';
+      d.style.width  = sz; d.style.height = sz;
+      d.style.background = colors[Math.floor(Math.random() * colors.length)];
+      d.style.animationDuration = (4 + Math.random() * 6) + 's';
+      d.style.animationDelay   = (Math.random() * 6) + 's';
+      document.body.appendChild(d);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "fifa-wc2026-simulator",
+  "version": "1.0.0",
+  "description": "FIFA World Cup 2026 Simulator — 3D stadium, full tournament engine",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "dev": "python3 -m http.server 8080",
+    "build-wasm": "make wasm"
+  },
+  "keywords": ["fifa", "world-cup", "2026", "simulator", "three.js"],
+  "author": "Yuvraj",
+  "license": "MIT"
+}

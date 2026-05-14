@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SimWC — How to Play</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    /* ── Background ──────────────────────────────────────────── */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: url('assets/world.jpg') center 30% / cover no-repeat;
+      z-index: 0;
+    }
+    .bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.60) 0%,
+        rgba(0,5,20,0.88) 35%,
+        rgba(0,5,25,0.97) 100%
+      );
+    }
+
+    /* ── Page ────────────────────────────────────────────────── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 52px 24px 90px;
+    }
+
+    /* ── Back link ───────────────────────────────────────────── */
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.50);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 38px;
+      transition: color 0.2s;
+    }
+    .back:hover { color: #FFD700; }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    .header { text-align: center; margin-bottom: 44px; }
+    .trophy { font-size: 50px; margin-bottom: 12px; }
+    h1 {
+      font-size: clamp(34px, 6vw, 56px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 55%, #FFD700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .sub { margin-top: 8px; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+    .divider { width: 56px; height: 3px; background: linear-gradient(90deg,transparent,#FFD700,transparent); margin: 20px auto 0; border-radius: 2px; }
+
+    /* ── Cards ───────────────────────────────────────────────── */
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .card-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #FFD700;
+      margin-bottom: 18px;
+    }
+
+    /* ── Step grid ───────────────────────────────────────────── */
+    .steps { display: flex; flex-direction: column; gap: 14px; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step-num {
+      flex-shrink: 0;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#FFD700,#FFA500);
+      color: #080c14;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+    }
+    .step-body { flex: 1; }
+    .step-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+    .step-desc  { font-size: 13px; color: rgba(255,255,255,0.62); line-height: 1.5; }
+
+    /* ── Button grid ─────────────────────────────────────────── */
+    .btn-grid { display: flex; flex-direction: column; gap: 10px; }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .btn-tag {
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.20);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      min-width: 110px;
+      text-align: center;
+    }
+    .btn-desc { color: rgba(255,255,255,0.75); line-height: 1.4; }
+    .btn-desc small { display: block; font-size: 11px; color: rgba(255,255,255,0.40); margin-top: 2px; }
+
+    /* ── Live match controls ──────────────────────────────────── */
+    .live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 540px) { .live-grid { grid-template-columns: 1fr; } }
+    .live-card {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .live-icon { font-size: 20px; margin-bottom: 6px; }
+    .live-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .live-desc  { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.4; }
+
+    /* ── Tips ────────────────────────────────────────────────── */
+    .tips { display: flex; flex-direction: column; gap: 12px; }
+    .tip { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.5; }
+    .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── GK note ─────────────────────────────────────────────── */
+    .gk-note {
+      background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,140,0,0.05));
+      border: 1px solid rgba(255,215,0,0.25);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .gk-note strong { color: #FFD700; }
+
+    /* ── CTA ─────────────────────────────────────────────────── */
+    .cta { text-align: center; margin-top: 40px; }
+    .btn {
+      padding: 14px 44px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      color: #080c14;
+      box-shadow: 0 6px 28px rgba(255,180,0,0.55);
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .btn:hover  { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(255,180,0,0.75); }
+    .btn:active { transform: translateY(0); }
+
+    .footer {
+      position: fixed;
+      bottom: 14px; left: 0; right: 0;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255,255,255,0.22);
+      letter-spacing: 0.1em;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <div class="page">
+
+    <a href="index.html" class="back">← Back to Home</a>
+
+    <div class="header">
+      <div class="trophy">🏆</div>
+      <h1>How to Play</h1>
+      <p class="sub">SimWC — World Cup 2026 Simulator</p>
+      <div class="divider"></div>
+    </div>
+
+    <!-- ── Getting Started ─────────────────────── -->
+    <div class="card">
+      <p class="card-title">🚀 &nbsp;Getting Started</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Click "New Tournament"</div>
+            <div class="step-desc">Kicks off a fresh FIFA World Cup 2026 with all 48 nations across 12 groups.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Pick Your Nation</div>
+            <div class="step-desc">Search for your country and confirm. You'll track their journey through every round — or skip to let the sim run on its own.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Simulate Phase by Phase — or All at Once</div>
+            <div class="step-desc">Use <strong>Next Phase</strong> to go round by round (group stage → R32 → R16 → QF → SF → Final), or hit <strong>Simulate All</strong> to get the winner instantly.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Watch Your Team's Matches Live</div>
+            <div class="step-desc">When your team plays in the knockout rounds, the match runs live — goal by goal, save by save — with a 3D stadium and real-time commentary feed.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Toolbar Buttons ─────────────────────── -->
+    <div class="card">
+      <p class="card-title">🖱️ &nbsp;Toolbar Buttons</p>
+      <div class="btn-grid">
+        <div class="btn-row">
+          <span class="btn-tag">New Tournament</span>
+          <span class="btn-desc">Start a brand-new World Cup 2026 — resets all results and lets you pick your team.</span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">Next Phase</span>
+          <span class="btn-desc">Simulate the next round only.
+            <small>Your matches in the knockouts are played live.</small>
+          </span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">Simulate All</span>
+          <span class="btn-desc">Instantly simulate every remaining match and reveal the World Cup winner.</span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">Reset</span>
+          <span class="btn-desc">Wipe everything and return to the start — handy for trying different teams.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Live Match ──────────────────────────── -->
+    <div class="card">
+      <p class="card-title">⚽ &nbsp;During a Live Match</p>
+      <div class="live-grid">
+        <div class="live-card">
+          <div class="live-icon">📋</div>
+          <div class="live-title">Lineup Screen</div>
+          <div class="live-desc">Before kick-off, swap starters with bench players. Tap <strong>⇄ Swap</strong> on a sub, then tap the starter you want to replace.</div>
+        </div>
+        <div class="live-card">
+          <div class="live-icon">⇄</div>
+          <div class="live-title">Substitutions</div>
+          <div class="live-desc">Up to <strong>5 subs</strong> per match. Click the Sub button mid-game, pick who comes on, then who goes off.</div>
+        </div>
+        <div class="live-card">
+          <div class="live-icon">🧤</div>
+          <div class="live-title">Goalkeeper</div>
+          <div class="live-desc">Only your <strong>starting GK</strong> makes saves. The bench keeper stays inactive until you sub them on.</div>
+        </div>
+        <div class="live-card">
+          <div class="live-icon">⏭</div>
+          <div class="live-title">Skip to Result</div>
+          <div class="live-desc">Impatient? Click <strong>Skip to Result</strong> at any time to jump straight to the final score.</div>
+        </div>
+        <div class="live-card">
+          <div class="live-icon">🖱️</div>
+          <div class="live-title">3D Stadium</div>
+          <div class="live-desc"><strong>Drag</strong> to orbit the camera around the stadium. <strong>Scroll</strong> to zoom in and out.</div>
+        </div>
+        <div class="live-card">
+          <div class="live-icon">🏅</div>
+          <div class="live-title">Man of the Match</div>
+          <div class="live-desc">Awarded after each match based on goals and saves. The top performer is highlighted at full time.</div>
+        </div>
+      </div>
+
+      <div class="gk-note">
+        <strong>🧤 Goalkeeper rule:</strong> Each team has one GK on the field at a time.
+        The bench goalkeeper (e.g. Rulli for Argentina, Pope for England) does not participate
+        in saves or goals unless you sub them on via the substitution panel.
+      </div>
+    </div>
+
+    <!-- ── Data Tabs ───────────────────────────── -->
+    <div class="card">
+      <p class="card-title">📊 &nbsp;Data Tabs (right panel)</p>
+      <div class="btn-grid">
+        <div class="btn-row">
+          <span class="btn-tag">Feed</span>
+          <span class="btn-desc">Live match-by-match commentary and results as they happen.</span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">My Team</span>
+          <span class="btn-desc">Your nation's full match history, ratings, and next opponent.</span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">Groups</span>
+          <span class="btn-desc">All 12 group tables with standings, goal difference, and points. Top 2 qualify.</span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">Bracket</span>
+          <span class="btn-desc">Full knockout bracket from R32 to the Final — updates after each round.</span>
+        </div>
+        <div class="btn-row">
+          <span class="btn-tag">All Teams</span>
+          <span class="btn-desc">Every nation's attack, defense, and midfield ratings — great for scouting opponents.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tips ───────────────────────────────── -->
+    <div class="card">
+      <p class="card-title">💡 &nbsp;Pro Tips</p>
+      <div class="tips">
+        <div class="tip">
+          <span class="tip-icon">🎯</span>
+          <span>Check the <strong>All Teams</strong> tab before picking your nation — higher overall ratings mean better odds, but upsets happen!</span>
+        </div>
+        <div class="tip">
+          <span class="tip-icon">📰</span>
+          <span>Before Semi-Finals and the Final you'll get a <strong>press conference</strong>. Your answers shape the pre-match narrative.</span>
+        </div>
+        <div class="tip">
+          <span class="tip-icon">🔄</span>
+          <span>Use subs wisely in knockout matches — bring on fresh attackers late to chase a goal, or defensive cover to protect a lead.</span>
+        </div>
+        <div class="tip">
+          <span class="tip-icon">🥅</span>
+          <span>Penalty shootouts are decided by your team's <strong>overall rating</strong> — stronger squads convert more. Keep your best GK on the field!</span>
+        </div>
+        <div class="tip">
+          <span class="tip-icon">⚡</span>
+          <span>Use <strong>Simulate All</strong> to quickly test different starting teams — then reload and pick your favourite for a full playthrough.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta">
+      <a href="game.html" class="btn">▶ Start the Tournament</a>
+    </div>
+
+  </div>
+
+  <footer class="footer">SimWC &nbsp;·&nbsp; FIFA World Cup 2026 Simulator</footer>
+</body>
+</html>

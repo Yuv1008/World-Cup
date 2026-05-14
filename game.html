@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIFA World Cup 2026 Simulator</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="team-picker" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Choose Your Nation</h2>
+      <p>Pick the team you'll follow through the World Cup 2026</p>
+      <input id="team-search" type="text" placeholder="Search teams…" autocomplete="off"/>
+    </div>
+    <div id="team-picker-grid"></div>
+    <div class="modal-footer">
+      <button id="btn-pick-confirm" class="btn btn-primary" disabled>Confirm Selection</button>
+      <button id="btn-pick-skip"    class="btn btn-ghost">Just Simulate (no team)</button>
+    </div>
+  </div>
+</div>
+
+<div id="press-conf-overlay" class="modal-overlay">
+  <div id="press-conf-box" class="pc-box"></div>
+</div>
+
+<div id="lineup-overlay" style="display:none">
+  <div id="lineup-box"></div>
+</div>
+
+<div id="live-match-overlay" style="display:none">
+  <div id="live-scoreboard">
+    <div id="live-phase-label"></div>
+    <div id="live-teams-row">
+      <div class="live-team home">
+        <span id="live-home-flag"></span>
+        <span id="live-home-name"></span>
+      </div>
+      <div class="live-score-box">
+        <span id="live-home-goals">0</span>
+        <span class="live-sep">–</span>
+        <span id="live-away-goals">0</span>
+        <div id="live-minute-badge">0'</div>
+      </div>
+      <div class="live-team away">
+        <span id="live-away-name"></span>
+        <span id="live-away-flag"></span>
+      </div>
+    </div>
+    <div id="live-stats-bar">
+      <div id="live-poss-bar">
+        <div id="live-poss-home" style="width:50%"></div>
+        <div id="live-poss-away" style="width:50%"></div>
+      </div>
+      <div id="live-stat-labels">
+        <span id="lsl-home">50%</span><span>Possession</span><span id="lsl-away">50%</span>
+      </div>
+    </div>
+  </div>
+  <div id="live-commentary-feed"></div>
+  <div id="live-sub-controls" style="display:none">
+    <button id="btn-make-sub" class="btn btn-secondary">⇄ Sub</button>
+    <span id="subs-remaining-badge">5 subs left</span>
+  </div>
+  <div id="sub-picker-panel" style="display:none"></div>
+  <button id="btn-skip-live" class="btn btn-ghost">Skip to Result</button>
+</div>
+
+<div id="winner-panel" style="display:none"></div>
+
+<div id="toast-container"></div>
+
+<header id="app-header">
+  <div class="header-logo">
+    <span class="logo-icon">⚽</span>
+    <span class="logo-text">FIFA World Cup 2026</span>
+    <span class="logo-sub">USA · Canada · Mexico</span>
+  </div>
+  <div id="my-team-badge" style="display:none">
+    <span id="my-team-flag"></span>
+    <span id="my-team-name"></span>
+    <span id="my-team-status"></span>
+  </div>
+  <div class="header-controls">
+    <button id="btn-new-tournament" class="btn btn-primary">New Tournament</button>
+    <button id="btn-sim-step"  class="btn btn-secondary" disabled>Next Phase</button>
+    <button id="btn-sim-full"  class="btn btn-accent"    disabled>Simulate All</button>
+    <button id="btn-reset"     class="btn btn-ghost">Reset</button>
+  </div>
+</header>
+
+<div id="progress-track">
+  <div id="progress-bar"></div>
+  <span id="progress-label">Press New Tournament to begin</span>
+</div>
+
+<main id="app-main">
+
+  <section id="stadium-section">
+    <canvas id="stadium-canvas"></canvas>
+    <div id="scoreboard" style="display:none"></div>
+    <div id="camera-hint">🖱 Drag to orbit · Scroll to zoom</div>
+    <div id="other-scores-panel" style="display:none"></div>
+  </section>
+
+  <section id="data-section">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="commentary">Feed</button>
+      <button class="tab-btn" data-tab="myteam">My Team</button>
+      <button class="tab-btn" data-tab="groups">Groups</button>
+      <button class="tab-btn" data-tab="bracket">Bracket</button>
+      <button class="tab-btn" data-tab="teams">All Teams</button>
+    </div>
+
+    <div id="tab-commentary" class="tab-panel active">
+      <div id="commentary-feed">
+        <div class="commentary-empty">
+          <span>🏟</span>
+          <p>Press <strong>New Tournament</strong> to begin.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-myteam" class="tab-panel">
+      <div id="myteam-content">
+        <div class="placeholder-msg">Pick a team to track your World Cup journey.</div>
+      </div>
+    </div>
+
+    <div id="tab-groups" class="tab-panel">
+      <div id="group-tables">
+        <div class="placeholder-msg">Simulate the group stage to see standings.</div>
+      </div>
+    </div>
+
+    <div id="tab-bracket" class="tab-panel">
+      <div id="bracket">
+        <div class="placeholder-msg">Complete the group stage to unlock the knockout bracket.</div>
+      </div>
+    </div>
+
+    <div id="tab-teams" class="tab-panel">
+      <div id="teams-list"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="src/js/main.js?v=4"></script>
+<script type="module">
+  import { WC2026_TEAMS, TEAM_COLORS } from './src/js/teams.js?v=4';
+  import { flagEmoji } from './src/js/ui.js?v=4';
+  const list = document.getElementById('teams-list');
+  const groups = {};
+  WC2026_TEAMS.forEach(t => {
+    if (!groups[t.group]) groups[t.group] = [];
+    groups[t.group].push(t);
+  });
+  list.innerHTML = Object.entries(groups).map(([g, teams]) => `
+    <div class="teams-group">
+      <h4>Group ${g}</h4>
+      ${teams.map(t => `
+        <div class="team-card" style="--tc:${TEAM_COLORS[t.code]??'#444'}">
+          <span class="tc-flag">${flagEmoji(t.code)}</span>
+          <div class="tc-info">
+            <span class="tc-name">${t.name}</span>
+            <span class="tc-rank">FIFA #${t.fifaRanking}</span>
+          </div>
+          <div class="tc-bars">
+            <div class="tc-bar"><span>ATK</span><div class="bar"><div style="width:${t.attack}%"></div></div><span>${t.attack}</span></div>
+            <div class="tc-bar"><span>DEF</span><div class="bar"><div style="width:${t.defense}%"></div></div><span>${t.defense}</span></div>
+            <div class="tc-bar"><span>MID</span><div class="bar"><div style="width:${t.midfield}%"></div></div><span>${t.midfield}</span></div>
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+</script>
+</body>
+</html>
